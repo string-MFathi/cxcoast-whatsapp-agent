@@ -80,6 +80,10 @@ Evaluated across Gulf/Saudi Arabic, Egyptian Arabic, MSA, and English (`eval/eva
 | **ANSWER_POLICY** | 0 | 0 | 0 | 0 | 9 | 0 |
 | **GREETING** | 0 | 0 | 0 | 0 | 0 | 3 |
 
+### Evaluation Scope & Caveats
+- **Synthetic Single-Turn Dataset:** The 40 evaluation messages, policy (`config/policy.yaml`), and orders (`config/sample_orders.json`) are author-created sample data evaluated in single-turn trials without a separate held-out test set.
+- **Dialect Register:** Arabic dialect comprehension (Saudi/Gulf, Egyptian, MSA) is exercised across inputs, while output dialect/register tone is verified manually rather than scored automatically.
+
 Full generated reports are saved in `eval/eval_report.md` and `eval/eval_results.json`.
 
 ---

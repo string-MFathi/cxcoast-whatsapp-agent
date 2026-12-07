@@ -1,5 +1,3 @@
-import hashlib
-import hmac
 import logging
 from contextlib import asynccontextmanager
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
@@ -7,7 +5,8 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from src.config import settings
 from src.database import init_db, mark_message_if_new
-from src.policy_engine import handle_customer_message
+from src.policy_engine import _detect_language_fallback, handle_customer_message
+from src.security import verify_meta_signature as _verify_meta_signature
 from src.review import router as review_router
 from src.whatsapp_client import send_whatsapp_text
 
@@ -29,12 +28,11 @@ app.include_router(review_router)
 
 
 def verify_meta_signature(raw_body: bytes, signature_header: str | None) -> bool:
-    secret = settings.META_APP_SECRET
-    if not secret or not signature_header or not signature_header.startswith("sha256="):
-        return False
-    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
-    provided = signature_header.split("=", 1)[1].strip()
-    return hmac.compare_digest(expected, provided)
+    return _verify_meta_signature(
+        raw_body,
+        signature_header.strip() if signature_header else None,
+        settings.META_APP_SECRET,
+    )
 
 
 def process_incoming_message(from_phone: str, body_text: str, msg_id: str) -> None:
@@ -55,9 +53,13 @@ def process_incoming_message(from_phone: str, body_text: str, msg_id: str) -> No
         logger.info("Agent reply sent for %s", msg_id)
     except Exception as exc:
         logger.exception("Unhandled error while processing %s: %s", msg_id, exc)
+        lang = _detect_language_fallback(body_text)
         fallback_msg = (
             "نعتذر عن حدوث خلل تقني مؤقت أثناء معالجة طلبك. "
             "تم تحويل رسالتك إلى فريق الدعم البشري للمتابعة معك في أقرب وقت."
+            if lang == "ar"
+            else "We apologize for a temporary technical issue while processing your request. "
+            "Your message has been escalated to our human support team, who will follow up shortly."
         )
         try:
             send_whatsapp_text(from_phone, fallback_msg)

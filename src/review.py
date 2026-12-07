@@ -234,6 +234,16 @@ REVIEW_HTML = """<!DOCTYPE html>
   <script>
     let currentFilter = 'pending';
 
+    function escapeHtml(val) {
+      return String(val ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
     function showToast(msg, type) {
       const el = document.getElementById('toast');
       el.className = 'toast ' + type;
@@ -287,41 +297,43 @@ REVIEW_HTML = """<!DOCTYPE html>
           return;
         }
         listEl.innerHTML = items.map(item => {
+          const safeId = Number(item.id);
           const chBadge = item.channel === 'whatsapp'
             ? '<span class="badge b-wa">WhatsApp</span>'
             : '<span class="badge b-web">Web Chat</span>';
-          const statusClass = 'b-status-' + item.status;
-          const actionBlock = item.status === 'pending'
+          const safeStatus = ['pending', 'approved', 'rejected'].includes(item.status) ? item.status : 'pending';
+          const statusClass = 'b-status-' + safeStatus;
+          const actionBlock = safeStatus === 'pending'
             ? `<div class="actions">
-                 <input id="note-${item.id}" placeholder="ملاحظة اختيارية تُرسل للعميل (مثلاً: تم اعتماد الاستثناء)..." />
-                 <button class="btn-approve" data-esc="${item.id}" onclick="decide(${item.id}, 'approved')">موافقة وإرسال</button>
-                 <button class="btn-reject" data-esc="${item.id}" onclick="decide(${item.id}, 'rejected')">رفض وإرسال</button>
+                 <input id="note-${safeId}" placeholder="ملاحظة اختيارية تُرسل للعميل (مثلاً: تم اعتماد الاستثناء)..." />
+                 <button class="btn-approve" data-esc="${safeId}" onclick="decide(${safeId}, 'approved')">موافقة وإرسال</button>
+                 <button class="btn-reject" data-esc="${safeId}" onclick="decide(${safeId}, 'rejected')">رفض وإرسال</button>
                </div>`
-            : `<div class="meta-row"><strong>ملاحظة المشرف:</strong> <span>${item.reviewer_note || '—'}</span></div>`;
+            : `<div class="meta-row"><strong>ملاحظة المشرف:</strong> <span>${escapeHtml(item.reviewer_note || '—')}</span></div>`;
 
           return `
             <div class="card">
               <div class="card-top">
                 <div class="badges">
-                  <span class="badge b-id">#${item.id}</span>
-                  <span class="badge b-reason">${item.reason_code}</span>
+                  <span class="badge b-id">#${safeId}</span>
+                  <span class="badge b-reason">${escapeHtml(item.reason_code)}</span>
                   ${chBadge}
-                  <span class="badge ${statusClass}">${item.status.toUpperCase()}</span>
+                  <span class="badge ${statusClass}">${escapeHtml(safeStatus.toUpperCase())}</span>
                 </div>
-                <small style="color:#64748b;direction:ltr">${item.created_at}</small>
+                <small style="color:#64748b;direction:ltr">${escapeHtml(item.created_at)}</small>
               </div>
               <div class="meta-row">
-                <span><strong>العميل:</strong> <code dir="ltr">${item.phone_masked}</code></span>
-                <span><strong>رقم الطلب:</strong> <code dir="ltr">${item.order_id || 'غير محدد'}</code></span>
-                <span><strong>اللغة:</strong> ${item.language.toUpperCase()}</span>
+                <span><strong>العميل:</strong> <code dir="ltr">${escapeHtml(item.phone_masked)}</code></span>
+                <span><strong>رقم الطلب:</strong> <code dir="ltr">${escapeHtml(item.order_id || 'غير محدد')}</code></span>
+                <span><strong>اللغة:</strong> ${escapeHtml((item.language || '').toUpperCase())}</span>
               </div>
-              <div class="summary" dir="auto">${item.summary}</div>
+              <div class="summary" dir="auto">${escapeHtml(item.summary)}</div>
               ${actionBlock}
             </div>
           `;
         }).join('');
       } catch (err) {
-        listEl.innerHTML = `<div class="empty">تعذر تحميل الطلبات: ${err}</div>`;
+        listEl.innerHTML = `<div class="empty">تعذر تحميل الطلبات: ${escapeHtml(err)}</div>`;
       }
     }
 

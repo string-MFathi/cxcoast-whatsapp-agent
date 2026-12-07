@@ -1,6 +1,9 @@
 import json
 import re
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+RIYADH_TZ = ZoneInfo("Asia/Riyadh")
 from pathlib import Path
 from typing import Any
 import yaml
@@ -101,7 +104,7 @@ def evaluate_extracted_message(
 ) -> PolicyDecision:
     policy = load_policy()
     orders = load_orders()
-    today = reference_date or date.today()
+    today = reference_date or datetime.now(RIYADH_TZ).date()
 
     limits = policy["limits"]
     return_window = int(limits["return_window_calendar_days"])
