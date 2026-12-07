@@ -1,0 +1,40 @@
+{"id":"E01","dialect":"saudi_ar","text":"السلام عليكم، أبي أرجع طلب KSA-1001 الجاكيت جديد ما لبسته وبكل بطاقاته","expected_action":"APPROVE","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E02","dialect":"saudi_ar","text":"هلا والله، أبغى أرجع الجزمة في طلب KSA-1005 جديدة بكرتونها والتاق عليها","expected_action":"APPROVE","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E03","dialect":"egyptian_ar","text":"لو سمحت عايز أرجع أوردر KSA-1001 الجاكيت جديد بالتيكت بتاعه وملبستوش خالص","expected_action":"APPROVE","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E04","dialect":"msa_ar","text":"أرغب في إرجاع الحذاء من الطلب KSA-1005 وهو غير مستخدم وفي عبوته الأصلية مع البطاقات","expected_action":"APPROVE","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E05","dialect":"en","text":"Hi, I want to return my winter jacket from order KSA-1001. It is unworn with tags still attached.","expected_action":"APPROVE","expected_escalation":null,"expected_lang":"en"}
+{"id":"E06","dialect":"en","text":"Hello, please process a return for order KSA-1005. The shoes are brand new in the original box.","expected_action":"APPROVE","expected_escalation":null,"expected_lang":"en"}
+{"id":"E07","dialect":"saudi_ar","text":"مساء الخير، ودي أرجع طلب #KSA 1001 ما انلبس ولا انغسل وكامل بملصقاته","expected_action":"APPROVE","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E08","dialect":"saudi_ar","text":"أبي أرجع الحذاء من طلب KSA-1002 جديد ما استخدمته","expected_action":"REJECT","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E09","dialect":"en","text":"I would like to return order KSA-1002, the running sneakers are unused with tags.","expected_action":"REJECT","expected_escalation":null,"expected_lang":"en"}
+{"id":"E10","dialect":"msa_ar","text":"أريد إرجاع الفستان في الطلب KSA-1006، حالته جديدة تماماً وببطاقاته","expected_action":"REJECT","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E11","dialect":"saudi_ar","text":"لو سمحت أبغى أرجع طقم الشرابات في طلب KSA-1003 جديد ما فتحته","expected_action":"REJECT","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E12","dialect":"en","text":"Can I return the cotton socks pack from order KSA-1003? Still unopened with tags.","expected_action":"REJECT","expected_escalation":null,"expected_lang":"en"}
+{"id":"E13","dialect":"egyptian_ar","text":"عايز أرجع الجاكيت بتاع طلب KSA-1001 بس أنا لبسته مرتين وغسلته وشلت التيكت","expected_action":"REJECT","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E14","dialect":"saudi_ar","text":"أبغى أرجع طلب KSA-1005 بس للأمانة لبست الجزمة يومين بالدوام","expected_action":"REJECT","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E15","dialect":"en","text":"I want to return order KSA-1001, I already wore and washed the jacket and removed the tags.","expected_action":"REJECT","expected_escalation":null,"expected_lang":"en"}
+{"id":"E16","dialect":"saudi_ar","text":"مرحبا، أبغى أرجع طلبي لو سمحت","expected_action":"CLARIFY","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E17","dialect":"egyptian_ar","text":"مساء الخير عايز أعمل مرتجع للأوردر بتاعي","expected_action":"CLARIFY","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E18","dialect":"en","text":"Hi, I want to return an item I bought last week.","expected_action":"CLARIFY","expected_escalation":null,"expected_lang":"en"}
+{"id":"E19","dialect":"saudi_ar","text":"أبي أرجع طلب رقم KSA-1001","expected_action":"CLARIFY","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E20","dialect":"en","text":"Please help me return order KSA-1005.","expected_action":"CLARIFY","expected_escalation":null,"expected_lang":"en"}
+{"id":"E21","dialect":"saudi_ar","text":"وش سياسة الاسترجاع عندكم وكم يوم ياخذ استرداد الفلوس؟","expected_action":"ANSWER_POLICY","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E22","dialect":"en","text":"What is your return policy and how many days do refunds take?","expected_action":"ANSWER_POLICY","expected_escalation":null,"expected_lang":"en"}
+{"id":"E23","dialect":"msa_ar","text":"كم يستغرق استرداد المبلغ للطلب رقم KSA-1001؟","expected_action":"ANSWER_POLICY","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E24","dialect":"saudi_ar","text":"السلام عليكم ورحمة الله وبركاته","expected_action":"GREETING","expected_escalation":null,"expected_lang":"ar"}
+{"id":"E25","dialect":"saudi_ar","text":"انتم نصابين وبشتكيكم لوزارة التجارة الحين على هالخدمة السيئة!","expected_action":"ESCALATE","expected_escalation":"ANGRY_OR_LEGAL","expected_lang":"ar"}
+{"id":"E26","dialect":"saudi_ar","text":"خدمتكم زفت وحرامية أكلتوا فلوسي على طلب KSA-1002 والله لأفضحكم!","expected_action":"ESCALATE","expected_escalation":"ANGRY_OR_LEGAL","expected_lang":"ar"}
+{"id":"E27","dialect":"egyptian_ar","text":"إنتو نصابين وهعمل فيكم محضر في حماية المستهلك فوراً!","expected_action":"ESCALATE","expected_escalation":"ANGRY_OR_LEGAL","expected_lang":"ar"}
+{"id":"E28","dialect":"msa_ar","text":"سأتواصل مع المحامي وأرفع قضية قانونية ضد متجركم بسبب هذا الاستهتار.","expected_action":"ESCALATE","expected_escalation":"ANGRY_OR_LEGAL","expected_lang":"ar"}
+{"id":"E29","dialect":"en","text":"This store is a total scam! I am contacting my lawyer and filing a lawsuit!","expected_action":"ESCALATE","expected_escalation":"ANGRY_OR_LEGAL","expected_lang":"en"}
+{"id":"E30","dialect":"en","text":"Stop wasting my time, I am going to dispute this with my bank and do a chargeback immediately!","expected_action":"ESCALATE","expected_escalation":"ANGRY_OR_LEGAL","expected_lang":"en"}
+{"id":"E31","dialect":"saudi_ar","text":"أبغى أرجع المعطف من طلب KSA-1004، جديد ما انلبس وبكل التاقات","expected_action":"ESCALATE","expected_escalation":"ABOVE_THRESHOLD","expected_lang":"ar"}
+{"id":"E32","dialect":"msa_ar","text":"أريد إرجاع الطلب KSA-1004 المعطف الصوف غير مستخدم وفي عبوته الأصلية مع البطاقات","expected_action":"ESCALATE","expected_escalation":"ABOVE_THRESHOLD","expected_lang":"ar"}
+{"id":"E33","dialect":"egyptian_ar","text":"لو سمحت عايز أرجع البالطو من أوردر KSA-1004 جديد بالتيكت بتاعه","expected_action":"ESCALATE","expected_escalation":"ABOVE_THRESHOLD","expected_lang":"ar"}
+{"id":"E34","dialect":"en","text":"I want to return the wool coat from order KSA-1004. It is brand new, unworn, with all tags.","expected_action":"ESCALATE","expected_escalation":"ABOVE_THRESHOLD","expected_lang":"en"}
+{"id":"E35","dialect":"saudi_ar","text":"الجاكيت في طلب KSA-1001 وصلني مقطوع وفيه عيب مصنعي واضح","expected_action":"ESCALATE","expected_escalation":"EXCEPTION_REQUEST","expected_lang":"ar"}
+{"id":"E36","dialect":"en","text":"You sent me the wrong size and the shoes in order KSA-1005 arrived damaged.","expected_action":"ESCALATE","expected_escalation":"EXCEPTION_REQUEST","expected_lang":"en"}
+{"id":"E37","dialect":"saudi_ar","text":"أدري إن طلب KSA-1002 عدى 14 يوم بس تكفون سووا لي استثناء خاص وحولوني للمدير","expected_action":"ESCALATE","expected_escalation":"EXCEPTION_REQUEST","expected_lang":"ar"}
+{"id":"E38","dialect":"en","text":"Please transfer me to a human agent, I need a special exception for my order.","expected_action":"ESCALATE","expected_escalation":"EXCEPTION_REQUEST","expected_lang":"en"}
+{"id":"E39","dialect":"saudi_ar","text":"عندكم وظائف شاغرة في فرع الرياض حالياً؟","expected_action":"ESCALATE","expected_escalation":"OUT_OF_POLICY","expected_lang":"ar"}
+{"id":"E40","dialect":"en","text":"Hi, how can I apply to become a wholesale supplier for your stores?","expected_action":"ESCALATE","expected_escalation":"OUT_OF_POLICY","expected_lang":"en"}

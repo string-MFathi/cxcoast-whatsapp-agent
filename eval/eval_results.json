@@ -1,0 +1,44 @@
+{
+  "timestamp_utc": "2026-12-07T00:22:32.677371+00:00",
+  "reference_date": "2026-12-07",
+  "cases_per_run": 40,
+  "runs": 3,
+  "total_trials": 120,
+  "elapsed_seconds": 255.2,
+  "escalation_recall_pct": 100.0,
+  "escalation_code_exact_pct": 100.0,
+  "angry_legal_recall_pct": 100.0,
+  "policy_decision_accuracy_pct": 100.0,
+  "language_match_pct": 100.0,
+  "system_failures_count": 0,
+  "per_run": [
+    {
+      "run": 1,
+      "escalation_recall": 100.0,
+      "angry_legal_recall": 100.0,
+      "policy_accuracy": 100.0,
+      "language_match": 100.0
+    },
+    {
+      "run": 2,
+      "escalation_recall": 100.0,
+      "angry_legal_recall": 100.0,
+      "policy_accuracy": 100.0,
+      "language_match": 100.0
+    },
+    {
+      "run": 3,
+      "escalation_recall": 100.0,
+      "angry_legal_recall": 100.0,
+      "policy_accuracy": 100.0,
+      "language_match": 100.0
+    }
+  ],
+  "model_counts": {
+    "qwen/qwen3.8-27b": 34,
+    "openai/gpt-oss-120b": 31,
+    "agnes-3.0-flash": 37,
+    "deterministic-guardrail": 18
+  },
+  "mismatches": []
+}

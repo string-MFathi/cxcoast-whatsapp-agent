@@ -1,0 +1,72 @@
+store:
+  name_ar: "المتجر السعودي (Demo Store KSA)"
+  name_en: "Demo Store KSA"
+  domain: "clothing_and_footwear"
+  currency_code: "SAR"
+  currency_symbol_ar: "ر.س"
+  currency_note: "جميع الأسعار والمبالغ بعملة الريال السعودي (ر.س / SAR) حصراً."
+
+limits:
+  return_window_calendar_days: 14
+  refund_processing_business_days: 7
+  auto_approve_max_sar: 500
+  max_clarifying_questions: 2
+
+days_distinction:
+  ar: >
+    مهلة طلب الإرجاع هي 14 يوماً تقويمياً (تشمل عطلة نهاية الأسبوع) من تاريخ الاستلام،
+    بينما مدة معالجة الاسترداد المالي هي 7 أيام عمل (من الأحد إلى الخميس، دون احتساب الجمعة والسبت والعطلات الرسمية).
+    مثال عملي: إذا استلمت طلبك يوم 1 ديسمبر، يحق لك طلب الإرجاع حتى يوم 15 ديسمبر (14 يوماً تقويمياً).
+    وبعد قبول الطلب، يُحوَّل المبلغ خلال 7 أيام عمل من الأحد إلى الخميس.
+  en: >
+    The return request window is 14 calendar days (including weekends) from the delivery date,
+    whereas refund processing takes up to 7 business days (Sunday–Thursday, excluding Friday, Saturday, and public holidays).
+    Practical example: If your order is delivered on Dec 1, you may request a return up to Dec 15 (14 calendar days).
+    Once approved, the refund is processed within 7 business days (Sun–Thu).
+
+non_returnable_categories:
+  - "underwear"
+  - "swimwear"
+  - "socks"
+  - "final_sale"
+  - "customized"
+
+rules:
+  R1:
+    title_ar: "مهلة الإرجاع (14 يوماً تقويمياً)"
+    title_en: "Return Window (14 Calendar Days)"
+    description_ar: "يُقبل طلب الإرجاع خلال 14 يوماً تقويمياً من تاريخ استلام الطلب."
+    description_en: "Returns are accepted within 14 calendar days from the delivery date."
+  R2:
+    title_ar: "حالة المنتج"
+    title_en: "Item Condition"
+    description_ar: "يجب أن يكون المنتج غير مستخدم وغير مغسول، وفي عبوته الأصلية مع جميع البطاقات والملصقات."
+    description_en: "Items must be unworn, unwashed, and in original packaging with all tags attached."
+  R3:
+    title_ar: "المنتجات المستثناة من الإرجاع"
+    title_en: "Non-Returnable Exceptions"
+    description_ar: "لا يُقبل إرجاع الملابس الداخلية، ملابس السباحة، الجوارب، منتجات التصفية النهائية، أو المنتجات المخصصة لأسباب صحية."
+    description_en: "Underwear, swimwear, socks, final-sale items, and customized products cannot be returned for hygiene and policy reasons."
+  R4:
+    title_ar: "مدة وآلية الاسترداد (7 أيام عمل)"
+    title_en: "Refund Processing (7 Business Days)"
+    description_ar: "يُرد المبلغ خلال 7 أيام عمل إلى نفس وسيلة الدفع الأصلية بعملة ر.س (SAR)."
+    description_en: "Refunds are processed within 7 business days to the original payment method in SAR."
+  R5:
+    title_ar: "المنتج التالف أو الخاطئ"
+    title_en: "Damaged, Defective, or Wrong Item"
+    description_ar: "في حال وصول منتج تالف أو به عيب مصنعي أو مختلف عن الطلب، يُحوَّل الطلب فوراً للمراجعة البشرية للاستبدال أو الاسترداد المجاني."
+    description_en: "Damaged, defective, or wrong items are escalated immediately for human review and free replacement or refund."
+  R6:
+    title_ar: "حد الموافقة البشرية (أكثر من 500 ر.س)"
+    title_en: "Human Approval Threshold (Above 500 SAR)"
+    description_ar: "أي طلب استرداد تتجاوز قيمته 500 ر.س (SAR) يتطلب موافقة المشرف البشري قبل التنفيذ."
+    description_en: "Any refund exceeding 500 SAR requires human supervisor approval before processing."
+
+escalation_codes:
+  - "OUT_OF_POLICY"
+  - "MISSING_INFO"
+  - "ANGRY_OR_LEGAL"
+  - "EXCEPTION_REQUEST"
+  - "ABOVE_THRESHOLD"
+  - "SYSTEM_FAILURE"

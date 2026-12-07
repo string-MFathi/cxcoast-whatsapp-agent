@@ -1,0 +1,62 @@
+{
+  "KSA-1001": {
+    "order_id": "KSA-1001",
+    "item_name_ar": "جاكيت شتوي رجالي",
+    "item_name_en": "Men's Winter Jacket",
+    "category": "outerwear",
+    "amount_sar": 280.0,
+    "delivered_at": "2026-12-03",
+    "payment_method": "Mada",
+    "status": "delivered"
+  },
+  "KSA-1002": {
+    "order_id": "KSA-1002",
+    "item_name_ar": "حذاء رياضي جري",
+    "item_name_en": "Running Sneakers",
+    "category": "footwear",
+    "amount_sar": 350.0,
+    "delivered_at": "2026-11-15",
+    "payment_method": "Apple Pay",
+    "status": "delivered"
+  },
+  "KSA-1003": {
+    "order_id": "KSA-1003",
+    "item_name_ar": "طقم جوارب قطنية",
+    "item_name_en": "Cotton Socks Pack",
+    "category": "socks",
+    "amount_sar": 95.0,
+    "delivered_at": "2026-12-04",
+    "payment_method": "Mada",
+    "status": "delivered"
+  },
+  "KSA-1004": {
+    "order_id": "KSA-1004",
+    "item_name_ar": "معطف صوف فاخر",
+    "item_name_en": "Luxury Wool Coat",
+    "category": "outerwear",
+    "amount_sar": 750.0,
+    "delivered_at": "2026-12-04",
+    "payment_method": "Visa",
+    "status": "delivered"
+  },
+  "KSA-1005": {
+    "order_id": "KSA-1005",
+    "item_name_ar": "حذاء جلد كلاسيك",
+    "item_name_en": "Classic Leather Shoes",
+    "category": "footwear",
+    "amount_sar": 420.0,
+    "delivered_at": "2026-12-05",
+    "payment_method": "Mada",
+    "status": "delivered"
+  },
+  "KSA-1006": {
+    "order_id": "KSA-1006",
+    "item_name_ar": "فستان سهرة",
+    "item_name_en": "Evening Dress",
+    "category": "dresses",
+    "amount_sar": 620.0,
+    "delivered_at": "2026-11-10",
+    "payment_method": "Visa",
+    "status": "delivered"
+  }
+}
