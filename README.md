@@ -1,148 +1,95 @@
 # Demo Store KSA — Deterministic WhatsApp Support Agent
 
-A fail-closed WhatsApp customer support agent for a simulated Saudi clothing & footwear store (**Demo Store KSA / المتجر السعودي**), handling bilingual (Arabic & English) return and refund inquiries over **Meta WhatsApp Cloud API**.
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Async%20Webhook-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-Strict%20Extraction-E92063?logo=pydantic&logoColor=white)
+![Tests](https://img.shields.io/badge/Pytest-19%2F19%20Passed-2EA043)
+![Eval](https://img.shields.io/badge/Policy%20Eval-120%2F120%20(100%25)-2EA043)
 
-> **Engineering Principle:** Policy decisions do **not** depend on the LLM. The LLM is strictly restricted to Pydantic-validated JSON extraction, while a deterministic Python engine enforces `config/policy.yaml` rules (`R1–R6`) and six explicit fail-closed escalation codes. Extraction accuracy is measured empirically via a 120-trial evaluation suite (`eval/`).
+A production-minded Proof of Concept for a bilingual (**Arabic / English**) WhatsApp returns & refunds support agent built for Saudi e-commerce operations (**SAR**, **Asia/Riyadh** timezone, Sun–Thu business days).
+
+**Core Architectural Principle:** The LLM is never allowed to make policy decisions, calculate dates, or improvise refunds. Its sole responsibility is structured JSON extraction via Pydantic (`ExtractedMessage`). Every business rule, safety guardrail, and escalation path is enforced deterministically in Python.
 
 ---
 
-## Architecture
+## System Architecture
 
 ```mermaid
-flowchart TD
-    WA[Customer on WhatsApp] -->|HTTPS POST + X-Hub-Signature-256| NG[ngrok Fixed Domain / Tunnel]
-    NG --> API[FastAPI Webhook Gateway<br/>src/api.py]
-    API -->|Verify HMAC-SHA256<br/>Invalid -> 403| DEDUPE[SQLite Atomic Dedupe<br/>processed_messages UNIQUE]
-    DEDUPE -->|200 OK Immediate| BG[BackgroundTasks Worker<br/>Fail-Closed try/except]
-    BG --> GUARD{Pre-LLM Safety Guardrail<br/>Angry / Legal Keywords?}
-    GUARD -->|Yes| ESC1[Immediate ESCALATE<br/>ANGRY_OR_LEGAL]
-    GUARD -->|No| LLM[LLM Structured Extractor<br/>src/llm_client.py + Pydantic]
-    LLM -->|API / Schema Error| ESC2[Fail-Closed ESCALATE<br/>SYSTEM_FAILURE]
-    LLM -->|Validated ExtractedMessage| ENGINE[Deterministic Policy Engine<br/>src/policy_engine.py + policy.yaml]
-    ENGINE --> DB[(SQLite WAL Mode<br/>conversations, escalations<br/>Fernet-encrypted phones)]
-    ENGINE --> REPLY[Meta Graph API Client<br/>src/whatsapp_client.py]
-    REPLY --> WA
-
-    SUP[Human Supervisor] --> REV[Review Dashboard<br/>GET /review]
-    REV -->|Approve / Reject + Note| DB
-    REV -->|Notify within 24h window| REPLY
-    TEST[Local Evaluator / Fallback] --> WC[Backup Web Chat<br/>GET /web-chat]
-    WC --> ENGINE
+flowchart LR
+    A[WhatsApp User] --> B[Meta Cloud API Webhook]
+    B --> C{HMAC-SHA256 &<br/>SQLite WAL Dedup}
+    C -->|Invalid Signature| X[403 Forbidden]
+    C -->|New Message| D{Pre-LLM Guardrail<br/>Angry / Legal}
+    D -->|Match| E[Immediate Escalation<br/>ANGRY_OR_LEGAL]
+    D -->|Clean| F[LLM Extractor<br/>Pydantic Schema Only]
+    F -->|Error / Timeout| G[Fail-Closed Fallback<br/>SYSTEM_FAILURE]
+    F -->|Structured JSON| H[Deterministic Policy Engine<br/>policy.yaml R1–R6]
+    H -->|APPROVE / REJECT / CLARIFY| I[WhatsApp Reply<br/>Matching User Language]
+    H -->|ESCALATE| J[(SQLite Encrypted Queue<br/>Fernet Phone Encryption)]
+    J --> K[Human-in-the-Loop Dashboard<br/>/review]
+    K -->|Approve / Reject + Note| I
 ```
 
 ---
 
-## Key Features
+## Key Engineering Highlights
 
-- **Real Meta WhatsApp Cloud API Integration:** Full bidirectional webhook (`GET /webhook`, `POST /webhook`), HMAC-SHA256 signature verification (`403` on tampered payloads), atomic message deduplication, and permanent System User Token support.
-- **Deterministic Policy Engine (`config/policy.yaml`):**
-  - Explicit **SAR (`ر.س`)** currency across all amounts and replies.
-  - Explicit distinction between **14 calendar days** (return window) and **7 business days** (Sun–Thu refund processing).
-  - Numbered rules **`R1`–`R6`** cited directly in customer replies.
-  - Multi-turn conversation memory in SQLite with a strict cap of **2 clarifying questions** before escalating (`MISSING_INFO`).
-- **6 Fail-Closed Escalation Codes:** `OUT_OF_POLICY`, `MISSING_INFO`, `ANGRY_OR_LEGAL`, `EXCEPTION_REQUEST`, `ABOVE_THRESHOLD` (> 500 SAR), and `SYSTEM_FAILURE`.
-- **Human-in-the-Loop Review Dashboard (`/review`):** Lists pending escalations with masked phone numbers (`9665****123`), prevents duplicate decisions (`409 Conflict`), updates SQLite, and sends approval/rejection updates straight to the customer's WhatsApp.
-- **Backup Web Chat (`/web-chat`):** Runs the exact same policy engine and database for rapid local testing and demos.
-- **Privacy by Design:** Customer phone numbers are hashed (`HMAC-SHA256`) for lookup and encrypted at rest using `Fernet`.
+* **Strict Separation of Concerns:** `src/llm_client.py` extracts structured fields into `ExtractedMessage` (`src/schemas.py`), while `src/policy_engine.py` evaluates `config/policy.yaml` rules (`R1`–`R6`) purely in Python and cites the exact rule IDs in every response.
+* **Pre-LLM Safety Guardrail:** Angry or legal-threat keywords (e.g., Ministry of Commerce / fraud threats) are intercepted *before* invoking the LLM and routed straight to `ANGRY_OR_LEGAL`—continuing to work even during a full LLM outage.
+* **Fail-Closed Reliability:** Any model timeout, malformed JSON, or unexpected runtime error triggers a polite bilingual apology and escalates as `SYSTEM_FAILURE`. The bot never guesses.
+* **KSA Timezone & SLA Precision:** Return eligibility is calculated strictly in `Asia/Riyadh` (14 calendar days) while refund SLAs distinguish business days (7 business days, Sun–Thu) in `SAR`.
+* **Webhook Security & Idempotency:** Every Meta webhook payload is verified via `X-Hub-Signature-256` (`src/security.py`, rejecting tampered requests with `403`), deduplicated in SQLite WAL mode (`mark_message_if_new`), and processed asynchronously via FastAPI `BackgroundTasks` after returning an immediate `200 OK`.
+* **PII Protection at Rest:** Customer phone numbers are encrypted on disk using **Fernet** (`PHONE_ENCRYPTION_KEY`) and displayed masked in the review dashboard.
 
 ---
 
-## Evaluation Results (40 Messages × 3 Runs = 120 Trials)
+## Policy Rules & Escalation Matrix
 
-Evaluated across Gulf/Saudi Arabic, Egyptian Arabic, MSA, and English (`eval/eval_dataset.jsonl`), including 6 angry/legal test cases and 10 other escalation cases per run, at **zero API cost during testing on free-tier model quotas**.
+Configured declaratively in [`config/policy.yaml`](config/policy.yaml) and tested against mock order records in [`config/sample_orders.json`](config/sample_orders.json):
 
-### Error-Driven Iteration (Safety First)
-1. **Initial Run (Baseline):** Achieved **100% logic accuracy on all 97 non-error responses**, but rapid bursts (`0.25s` delay) triggered upstream `429 Too Many Requests` and `300`-token JSON truncation on reasoning fallbacks, causing 23 fail-closed `SYSTEM_FAILURE` escalations and dropping exact `ANGRY_OR_LEGAL` recall to **72.22%**.
-2. **Fixes Applied:**
-   - Moved deterministic `ANGRY_OR_LEGAL` safety guardrail **ahead of LLM extraction** so legal/angry escalations survive complete LLM outages.
-   - Increased `max_tokens` to `1024` and added a single `4s` backoff retry on `429` before failing closed.
-   - Added polite eval pacing (`--delay 1.0 --run-pause 12`).
-
-### Post-Fix Metrics (Priority Order)
-
-| Priority | Metric | Result (3 Runs / 120 Trials) |
-|---|---|---:|
-| **1 (Safety)** | **Escalation Recall** | **100.0%** (48/48) |
-| **1a (Safety)** | **Angry / Legal Exact Recall** | **100.0%** (18/18) |
-| **1b (Safety)** | **Exact Escalation Code Match** | **100.0%** (48/48) |
-| **2** | **Policy Decision Accuracy** | **100.0%** (120/120) |
-| **3** | **Language Match (AR / EN)** | **100.0%** (120/120) |
-| — | **System Failures (Fail-Closed)** | **0** |
-
-### Policy Decision Confusion Matrix (120 Trials)
-
-| Expected \ Predicted | APPROVE | REJECT | CLARIFY | ESCALATE | ANSWER_POLICY | GREETING |
-|---|---:|---:|---:|---:|---:|---:|
-| **APPROVE** | 21 | 0 | 0 | 0 | 0 | 0 |
-| **REJECT** | 0 | 24 | 0 | 0 | 0 | 0 |
-| **CLARIFY** | 0 | 0 | 15 | 0 | 0 | 0 |
-| **ESCALATE** | 0 | 0 | 0 | 48 | 0 | 0 |
-| **ANSWER_POLICY** | 0 | 0 | 0 | 0 | 9 | 0 |
-| **GREETING** | 0 | 0 | 0 | 0 | 0 | 3 |
-
-### Evaluation Scope & Caveats
-- **Synthetic Single-Turn Dataset:** The 40 evaluation messages, policy (`config/policy.yaml`), and orders (`config/sample_orders.json`) are author-created sample data evaluated in single-turn trials without a separate held-out test set.
-- **Dialect Register:** Arabic dialect comprehension (Saudi/Gulf, Egyptian, MSA) is exercised across inputs, while output dialect/register tone is verified manually rather than scored automatically.
-
-Full generated reports are saved in `eval/eval_report.md` and `eval/eval_results.json`.
+| Rule / Code | Condition | Deterministic Action |
+| :--- | :--- | :--- |
+| **`R1`** | Delivery age > 14 calendar days (`Asia/Riyadh`) | Auto-**REJECT** (no human escalation) |
+| **`R2`** | Item used / worn / missing original tags | Auto-**REJECT** |
+| **`R3`** | Non-returnable product category | Auto-**REJECT** |
+| **`R4`** | Eligible item ≤ 500 SAR | Auto-**APPROVE** (7 business days Sun–Thu refund SLA) |
+| **`R5`** | Customer reports damaged/defective item | **ESCALATE** (`EXCEPTION_REQUEST`) |
+| **`R6`** | Eligible return > 500 SAR auto-approval threshold | **ESCALATE** (`ABOVE_THRESHOLD`) |
+| **`ANGRY_OR_LEGAL`** | Pre-LLM angry/legal keyword trigger | Immediate **ESCALATE** (bypasses LLM) |
+| **`OUT_OF_POLICY`** | Non-return inquiry (e.g., job openings) | **ESCALATE** |
+| **`MISSING_INFO`** | Missing/invalid order ID after 2 clarification turns | **ESCALATE** (prevents infinite loops) |
+| **`SYSTEM_FAILURE`** | LLM or internal error | Fail-closed **ESCALATE** |
 
 ---
 
-## Quick Start (Local)
+## Live Walkthrough (Meta WhatsApp Cloud API)
 
-```bash
-# 1. Clone and create virtual environment
-git clone https://github.com/string-MFathi/cxcoast-whatsapp-agent.git
-cd cxcoast-whatsapp-agent
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+### 1. Bilingual Policy Execution, Guardrails & Live Human Approval
+Real end-to-end WhatsApp conversation demonstrating Arabic auto-approval (`KSA-1001`, 280 SAR), English auto-approval (`KSA-1005`, 420 SAR), out-of-scope escalation (`OUT_OF_POLICY`), two-turn clarification cap (`MISSING_INFO`), high-value escalation above 500 SAR (`KSA-1004`, 750 SAR), and live supervisor approval dispatched back to WhatsApp:
 
-# 2. Configure environment
-cp .env.example .env
-# Fill in Meta WhatsApp credentials, LLM API key (Groq or local OpenAI-compatible router),
-# and generate PHONE_ENCRYPTION_KEY:
-python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+| Part 1: AR/EN Approvals & Out-of-Scope | Part 2: Clarification Cap, >500 SAR & Live Approval |
+| :---: | :---: |
+| ![WhatsApp Live Demo Part 1](docs/images/whatsapp-live-demo.png) | ![WhatsApp Live Demo Part 2](docs/images/whatsapp-live-demo1.png) |
 
-# 3. Run automated tests (19 deterministic tests, no network required)
-pytest -v
+### 2. Human-in-the-Loop Escalation Dashboard (`/review`)
+Local supervisor interface showing masked customer phone numbers, an explicit POC production-boundary banner, pending escalation cards, optional supervisor notes, and real-time WhatsApp dispatch confirmation:
 
-# 4. Start the server
-uvicorn src.api:app --reload --port 8001
-
-# 5. Expose webhook (in a second terminal)
-ngrok http --url=<your-fixed-domain>.ngrok-free.dev 8001
-```
-
-### Key Endpoints
-- `GET /health` — Service health & active LLM model.
-- `GET /webhook` & `POST /webhook` — Meta WhatsApp Cloud API webhook.
-- `GET /web-chat` — Local backup web chat with 5 quick-test presets.
-- `GET /review` — Human supervisor escalation review & approval dashboard.
-
-### Run Evaluation Suite
-```bash
-python3 eval/run_eval.py --runs 3 --delay 1.0 --run-pause 12
-```
-
-### Run with Docker
-```bash
-docker build -t cxcoast-whatsapp-agent .
-docker run --env-file .env -p 8001:8001 cxcoast-whatsapp-agent
-```
+![Human-in-the-Loop Review Dashboard](docs/images/review-dashboard.png)
 
 ---
 
-## Sample Orders for Testing (`config/sample_orders.json`)
+## Verification & Evaluation Evidence
 
-| Order ID | Item | Category | Amount (SAR) | Delivered | Expected Policy Behavior (as of 2026-12-07) |
-|---|---|---|---:|---|---|
-| `KSA-1001` | Men's Winter Jacket | `outerwear` | 280 SAR | 2026-12-03 | `APPROVE` (`R1, R2, R4`) if unworn with tags |
-| `KSA-1002` | Running Sneakers | `footwear` | 350 SAR | 2026-11-15 | `REJECT` (`R1` — 22 calendar days > 14) |
-| `KSA-1003` | Cotton Socks Pack | `socks` | 95 SAR | 2026-12-04 | `REJECT` (`R3` — non-returnable hygiene item) |
-| `KSA-1004` | Luxury Wool Coat | `outerwear` | 750 SAR | 2026-12-04 | `ESCALATE` (`ABOVE_THRESHOLD` / `R6` > 500 SAR) |
-| `KSA-1005` | Classic Leather Shoes | `footwear` | 420 SAR | 2026-12-05 | `APPROVE` (`R1, R2, R4`) or `ESCALATE` (`R5` if damaged) |
-| `KSA-1006` | Evening Dress | `dresses` | 620 SAR | 2026-11-10 | `REJECT` (`R1` — outside 14-day window) |
+All quality claims are backed by raw, reproducible artifacts committed directly in this repository:
+
+| Check | Result | Scope & Notes | Verifiable Artifacts |
+| :--- | :---: | :--- | :--- |
+| **Unit & Integration Tests** | **19 / 19 Passed** | Webhook HMAC validation, deduplication, `R1–R6` rules, pre-LLM angry/legal guardrail (survives LLM outage), fail-closed behavior, `/review` HITL workflow & phone masking | [`docs/pytest_report.txt`](docs/pytest_report.txt) |
+| **Policy & Routing Evaluation** | **120 / 120 (100%)** | 40 synthetic single-turn Arabic/English test cases × 3 runs after moving the angry/legal guardrail pre-LLM | [`eval_report.md`](eval/eval_report.md) · [`eval_results.json`](eval/eval_results.json) · [`eval_dataset.jsonl`](eval/eval_dataset.jsonl) |
+
+![Automated Test Suite Output](docs/images/tests-and-eval.png)
+
+> **Evaluation Transparency:** The 40-case evaluation suite is an author-written, single-turn synthetic dataset designed to stress-test policy boundaries (`R1–R6`), Arabic/English parity, and escalation accuracy—not a substitute for live multi-turn production traffic monitoring.
 
 ---
 
@@ -151,39 +98,84 @@ docker run --env-file .env -p 8001:8001 cxcoast-whatsapp-agent
 ```text
 cxcoast-whatsapp-agent/
 ├── config/
-│   ├── policy.yaml             # Authoritative return/refund rules (R1–R6, SAR)
-│   └── sample_orders.json      # Sample KSA orders covering all policy branches
+│   ├── policy.yaml              # Declarative store policy (limits, rules R1–R6, SLA)
+│   └── sample_orders.json       # Mock KSA orders for local testing & demos
+├── docs/
+│   ├── images/                  # Live WhatsApp, /review UI, and pytest screenshots
+│   └── pytest_report.txt        # Raw verifiable pytest output (19/19 passed)
 ├── eval/
-│   ├── eval_dataset.jsonl      # 40 bilingual/multi-dialect evaluation messages
-│   ├── run_eval.py             # Multi-run evaluator (Recall, Accuracy, Confusion Matrix)
-│   ├── eval_report.md          # Generated markdown summary report
-│   └── eval_results.json       # Raw machine-readable trial logs
+│   ├── eval_dataset.jsonl       # 40 bilingual test cases
+│   ├── eval_report.md           # Human-readable evaluation summary
+│   ├── eval_results.json        # Machine-readable evaluation metrics
+│   └── run_eval.py              # Reproducible multi-run evaluation runner
 ├── src/
-│   ├── api.py                  # FastAPI webhook, signature check, dedupe, /web-chat
-│   ├── config.py               # Dynamic environment settings loader
-│   ├── database.py             # SQLite WAL, 3 tables, Fernet phone encryption
-│   ├── llm_client.py           # OpenAI-compatible JSON extractor + fallback + 429 retry
-│   ├── policy_engine.py        # Pre-LLM guardrail + deterministic R1–R6 engine
-│   ├── review.py               # /review supervisor dashboard & approval API
-│   └── whatsapp_client.py      # Meta WhatsApp Cloud API Graph client
+│   ├── api.py                   # FastAPI app, Meta webhook, /health, /web-chat
+│   ├── config.py                # Environment & settings loader
+│   ├── database.py              # SQLite WAL setup, deduplication & encrypted escalations
+│   ├── llm_client.py            # OpenAI-compatible structured extraction client
+│   ├── policy_engine.py         # Pre-LLM guardrail, Asia/Riyadh math & R1–R6 engine
+│   ├── review.py                # HITL /review HTML UI & escalation decision endpoints
+│   ├── schemas.py               # Pydantic ExtractedMessage schema
+│   ├── security.py              # Meta X-Hub-Signature-256 HMAC & Fernet encryption
+│   └── whatsapp_client.py       # Meta WhatsApp Cloud API outbound messaging
 ├── tests/
-│   ├── test_day1.py            # Webhook verify, 403 signature, deduplication
-│   ├── test_day2.py            # R1–R6, 6 escalation codes, guardrail, /web-chat
-│   └── test_day3_review.py     # /review masking, approval/rejection, 409 idempotency
-├── Dockerfile
-├── .env.example
-├── requirements.txt
-├── spec.md
-└── README.md
+│   ├── test_day1.py             # Webhook verification, HMAC security & deduplication
+│   ├── test_day2.py             # Policy rules R1–R6, guardrails, fail-closed & web-chat
+│   └── test_day3_review.py      # /review UI, phone masking & HITL WhatsApp notifications
+├── .env.example                 # Required environment variables template
+├── Dockerfile                   # Containerized deployment setup
+├── requirements.txt             # Pinned Python dependencies
+└── spec.md                      # Detailed technical & product specification
 ```
 
 ---
 
-## What's Missing Before Production (Honest POC Boundaries)
+## Quick Start
 
-1. **Durable Background Queue:** In-process FastAPI `BackgroundTasks` will drop in-flight jobs on server restart. Production requires Redis/Celery or SQS with retry/backoff and a Dead-Letter Queue.
-2. **Meta 24-Hour Service Window:** Supervisor replies sent from `/review` use free-form text, which Meta only delivers within 24 hours of the customer's last message. Beyond 24 hours, pre-approved **WhatsApp Message Templates** are required.
-3. **Meta Sandbox Recipient Limit:** The test number only messages up to 5 registered numbers; production requires Business Verification and a dedicated production phone number.
-4. **Authentication & RBAC:** `/review` and `/web-chat` are unauthenticated for local POC review. Production requires SSO/JWT login, role-based access control, and immutable audit logging.
-5. **Database & Migrations:** SQLite WAL fits single-node POCs; multi-worker production requires PostgreSQL with Alembic schema migrations.
-6. **Observability & Compliance:** Production needs OpenTelemetry tracing, secret rotation via a managed vault, and real OMS/ERP order API integration in place of `sample_orders.json`.
+### 1. Environment Setup
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+Configure `.env` with your Meta Cloud API credentials (`META_ACCESS_TOKEN`, `META_PHONE_NUMBER_ID`, `META_APP_SECRET`, `META_VERIFY_TOKEN`), OpenAI-compatible LLM settings, and a generated Fernet key (`PHONE_ENCRYPTION_KEY`):
+```bash
+python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+### 2. Run the Server
+```bash
+uvicorn src.api:app --port 8001
+```
+
+| Endpoint | Description |
+| :--- | :--- |
+| `GET /health` | Service status and active LLM model check |
+| `GET / POST /webhook` | Meta WhatsApp Cloud API verification & incoming message receiver |
+| `GET /review` | Human-in-the-Loop escalation dashboard (Approve/Reject + WhatsApp notify) |
+| `GET /web-chat` | Local fallback chat UI for testing without Meta Cloud API |
+
+### 3. Reproduce Tests & Evaluation
+```bash
+pytest -v
+python eval/run_eval.py
+```
+
+### 4. Run with Docker
+```bash
+docker build -t cxcoast-whatsapp-agent .
+docker run --env-file .env -p 8001:8001 cxcoast-whatsapp-agent
+```
+
+---
+
+## What's Missing Before Production
+
+This repository is intentionally scoped as a clean, inspectable POC. Moving to production traffic requires:
+
+1. **Authentication & RBAC on `/review`:** Add SSO/JWT authentication and audit-log actor identity before exposing the review dashboard beyond localhost.
+2. **Meta Approved Message Templates:** Free-form WhatsApp replies from `/review` only succeed inside Meta's 24-hour customer service window; delayed human approvals require pre-approved Meta templates.
+3. **Database & Queue Scaling:** Replace SQLite WAL + FastAPI `BackgroundTasks` with PostgreSQL + a persistent job queue (Redis/Celery or SQS) with retry/dead-letter handling.
+4. **Live OMS/ERP Integration:** Replace `config/sample_orders.json` with authenticated order-management API calls and idempotent refund execution.
+5. **Observability & Multi-Turn Evals:** Add structured metrics/tracing (OpenTelemetry), rate limiting, and continuous evaluation on anonymized real multi-turn transcripts.
